@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翻译生草机 · Translation Drift</title>
+<style>
+  :root{--bg:#0d1620;--panel:#141f2b;--line:#25384a;--glass:#6fb8c4;--flame:#ff8a4c;--ink:#eaf3f3;--dim:#8ba0ab;--ok:#8fd6a8;--danger:#ff6b6b}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;padding:32px 16px}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:1.8rem;margin:0 0 8px}
+  .sub{color:var(--dim);margin-bottom:24px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+  textarea,select,input[type=number]{width:100%;background:#182531;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font-size:14px}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  button{background:linear-gradient(135deg,var(--flame),#ffb37a);border:none;border-radius:10px;padding:12px 20px;font-weight:600;cursor:pointer;color:#26160a;margin-top:12px}
+  button:disabled{opacity:.5}
+  #log{font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;max-height:320px;overflow:auto}
+  .final{font-size:1.2rem;margin-top:8px}
+  .fidelity{color:var(--ok);font-family:ui-monospace,monospace}
+  .err{color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>生草机</h1>
+  <p class="sub">lanlan3292-translationdrift · 浏览器演示</p>
+  <div class="panel">
+    <label>原文</label>
+    <textarea id="text">今天天气真好，适合出门散步。</textarea>
+    <div class="row">
+      <div>
+        <label>次数</label>
+        <input type="number" id="iters" min="2" max="60" value="8">
+      </div>
+      <div>
+        <label>最终语言</label>
+        <select id="final"><option value="zh">中文</option><option value="en">英语</option><option value="ja">日语</option></select>
+      </div>
+    </div>
+    <button id="run">开始生草</button>
+  </div>
+  <div class="panel">
+    <div id="log">// 结果将显示在这里</div>
+    <div class="final" id="out"></div>
+    <div class="fidelity" id="fid"></div>
+  </div>
+</div>
+<script type="module">
+import { distill, codesByGroup } from '../src/main.js';
+
+const logEl = document.getElementById('log');
+const runBtn = document.getElementById('run');
+
+runBtn.addEventListener('click', async () => {
+  const text = document.getElementById('text').value.trim();
+  if (!text) return alert('请输入文本');
+  runBtn.disabled = true;
+  logEl.textContent = '';
+  document.getElementById('out').textContent = '';
+  document.getElementById('fid').textContent = '';
+  try {
+    const result = await distill(text, {
+      iterations: +document.getElementById('iters').value || 8,
+      switchMid: true,
+      pool: codesByGroup('chaos'),
+      finalLang: document.getElementById('final').value,
+      delay: 400,
+      onStage({ index, total, lang, text, failed }) {
+        const line = `[${index}/${total}] ${lang.flag} ${lang.name}: ${failed ? '(失败)' : text}\n`;
+        logEl.textContent += line;
+        logEl.scrollTop = logEl.scrollHeight;
+      },
+    });
+    document.getElementById('out').textContent = result.finalText;
+    document.getElementById('fid').textContent = '保真度 ' + result.fidelityPercent + '%';
+  } catch (e) {
+    logEl.innerHTML += '<span class="err">' + e.message + '</span>';
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

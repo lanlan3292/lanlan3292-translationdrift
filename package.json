@@ -1,0 +1,40 @@
+{
+  "name": "lanlan3292-translationdrift",
+  "version": "0.1.0",
+  "description": "翻译生草机 / Translation Drift — multi-hop machine translation for semantic drift experiments. Works in browser and Node.js.",
+  "type": "module",
+  "exports": {
+    ".": "./src/main.js",
+    "./node": "./src/node.js",
+    "./langs": "./src/langs.js"
+  },
+  "main": "./src/main.js",
+  "files": [
+    "src",
+    "examples",
+    "README.md"
+  ],
+  "scripts": {
+    "example:node": "node examples/node-example.js",
+    "test": "node examples/node-example.js"
+  },
+  "keywords": [
+    "translation",
+    "google-translate",
+    "semantic-drift",
+    "machine-translation",
+    "isomorphic"
+  ],
+  "author": "lanlan3292",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lanlan3292/lanlan3292-translationdrift.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lanlan3292/lanlan3292-translationdrift/issues"
+  },
+  "homepage": "https://github.com/lanlan3292/lanlan3292-translationdrift#readme"
+}
